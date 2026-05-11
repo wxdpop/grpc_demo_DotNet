@@ -1,0 +1,419 @@
+syntax = "proto3";
+
+package basicplatform.user.service;
+
+import "google/protobuf/timestamp.proto";
+option go_package = "BasicDataService/api/user;user";
+option java_multiple_files = true;
+option java_package = "user.fz.service";
+option java_outer_classname = "User";
+
+service User {
+  // 统一注册
+  rpc RegisterUser (CreateUserRequest) returns (BoolResponse){}
+  // 统一登录 (可能会返回多条数据)
+  rpc LoginUser (LoginRequest) returns (LoginResponse){}
+  // 修改用户手机号（可能会触发账号合并流程）
+  rpc UpdateUserPhone (UserPhoneRequest) returns (UpdateResponse){}
+  //修改身份证号码
+  rpc UpdateUserIdCard (UserIDCardRequest) returns (UpdateResponse){}
+  //修改学生学号
+  rpc UpdateUserStudentCode (UserStudentCodeRequest) returns (UpdateResponse){}
+  //修改用户状态 禁用（注销）/启用  用户
+  rpc UpdateUserStatus (UserStatusRequest) returns (BoolResponse){}
+  //修改账号密码
+  rpc ReSetPassWord (ReSetPassWordRequest) returns (BoolResponse){}
+  // 根据区域信息/根据用户id/用户名称查询用户列表
+  rpc GetUserList (UserGetRequest) returns (UserPageResponse){}
+  //获取用户根据Id
+  rpc GetUserById (UserId) returns (UserEntity){}
+  //第三方微信解绑
+  rpc UserUnBind (UnBindOtherRequest) returns (BoolResponse){}
+  //第三方绑定用户
+  rpc UserBind (BindOtherRequest) returns (BoolResponse){}
+  //判断当前第三方类型是否绑定
+  rpc CheckBind (CheckBindRequest) returns (CheckResponse){}
+  //合并用户接口
+  rpc MergeUser (MergeUserRequest) returns (BoolResponse){}
+}
+message  MergeUserRequest {
+  //合并用户1
+  int64 UserId1 = 1 ;
+  //合并用户2
+  int64 UserId2 = 2 ;
+}
+// 第三方解绑
+message UnBindOtherRequest{
+  string UserOtherID = 1;
+  int64 UserId = 2;
+  OtherType OtherType = 3;
+}
+
+enum OtherType {
+  //手机（这个一般第三方登录没有手机这个类型）
+  PhoneLogin = 0;
+  //账号
+  AccountLogin = 2;
+  // 教师邀请码
+  InvitationCode = 3;
+  // 微信
+  WeChat = 4;
+  // QQ
+  QQ = 5;
+  // 华为
+  HMS = 6;
+  // 游客
+  Visitor = 7;
+  // U盘登录
+  USBDrive = 8;
+  // 小米
+  XM = 9;
+  // 步步高
+  BBK = 10;
+  // 读书郎
+  DSL = 11;
+}
+
+message BindOtherRequest{
+  string UserOtherID = 1;
+  int64 UserId = 2;
+  OtherType OtherType = 3;
+  //  UserType UserType = 4;
+}
+
+
+message CheckBindRequest{
+  int64 UserId = 1;
+  OtherType OtherType = 2;
+}
+
+message UserId{
+  //用户Id
+  int64 UserId = 1;
+}
+//统一登录
+message LoginRequest{
+  //登录类型枚举
+  LoginType LoginType = 1;
+  string Phone = 2;
+  //二次登陆业务侧选择的UserId 确保可以生成token
+  int64 UserId = 3;
+  string PassWord = 4;
+  string FZAccount = 5;
+  int64 SchoolId = 6;
+  string StudentCode = 7;
+  string IDCard = 8;
+  string OtherId = 9;
+  UserType UserType = 10;
+  int32 AppId = 11;
+}
+
+enum LoginType{
+  //手机验证码
+  PhoneCode = 0;
+  //手机密码
+  PhonePassword = 1;
+  //方直账号加密码
+  FZPassword = 2;
+  //学校id+学籍+密码
+  SIDStudentCodePassword = 3;
+  //身份证+密码
+  IDCardPassword = 4;
+  //其他第三方登录
+  Other = 5;
+}
+
+//注册类型
+enum RegisterType{
+  //根据手机号注册 （包括手机号密码注册）
+  Phone = 0;
+  //根据用户名密码模式注册注册
+  Account = 1;
+  //根据学生id和学籍号注册
+  SIDStudentCode = 2;
+  //根据身份证Id进行注册
+  IDCard = 3;
+}
+
+message  ReSetPassWordRequest{
+  int64 UserId = 1;
+  string NewPassWord = 2;
+}
+
+//更换当前用户状态
+message UserStatusRequest{
+  int64 FzId = 1;
+  UserStatus UserStatus = 2;
+}
+
+//学籍号和学校Id
+message UserStudentCodeRequest{
+  int64 UserId = 1;
+  string StudentCode = 2;
+  int64 SchoolId = 3;
+}
+
+//更换当前用户身份证号码
+message UserIDCardRequest{
+  int64 UserId = 1;
+  string IDcard = 2;
+}
+
+//更换当前用户手机号
+message UserPhoneRequest{
+  int64 UserId = 1;
+  string Phone = 2;
+}
+
+message PageParm{
+  int32 PageIndex = 1;
+  int32 PageSize = 2;
+}
+
+message UserGetRequest{
+  //省级编码
+  string ProvinceCode = 1;
+  //市级编码
+  string CityCode = 2;
+  //区域编码
+  string DistrictCode = 3;
+  //用户类型
+  UserType UserType = 4;
+  //用户Id
+  int32 UserId = 5;
+  //用户名
+  string UserName = 6;
+  //手机号
+  string Phone = 7;
+  // 状态
+  int32 Status = 9;
+  //分页相关参数
+  PageParm PageParm = 8;
+}
+
+message BoolResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  //注册成功需要返回Id 到data里面
+  string Data = 3;
+}
+
+//登录时的返回response
+message LoginResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  //注册成功需要返回Id 到data里面
+  repeated UserLoginEntity  Data = 3;
+}
+
+message CheckResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  //是否绑定
+  bool Data = 3;
+}
+
+message UserPageResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  int64 TotalCount = 3;
+  repeated UserEntity Data = 4;
+}
+
+//统一注册
+message CreateUserRequest{
+  //注册类型
+  RegisterType RegisterType = 1;
+  // 用户类型 1  普通用户 12 教师 26 学生 27 家长
+  UserType UserType = 2;
+  // 用户名称
+  string UserName = 3;
+  // 用户密码
+  string UserPassword = 4;
+  // 手机号
+  string Phone = 5;
+  // 学校id
+  int64 SchoolId = 6;
+  // 学籍号
+  string StudentCode = 7;
+  // 注册应用id 方直内部的APPid
+  int32 AppId = 8;
+  // 微信unionid
+  string WechatUnionId = 9;
+  // 身份证号
+  string IdCard = 10;
+  // 备注
+  string Remark = 11;
+  // 用户状态 1启用  2禁用
+  //  int32 UserStatus = 12;
+  // 省编码
+  string ProvinceCode = 13;
+  // 市编码
+  string CityCode = 14;
+  //区编码
+  string DistrictCode = 15;
+  // 性别
+  Sex Sex = 16;
+  // 机构id
+  int32 OrgId = 17;
+  //账号
+  string Account = 18;
+}
+
+//用户状态
+enum UserStatus{
+  // 禁用
+  Disable = 0;
+  // 启用
+  Enable = 1;
+}
+
+enum Sex {
+  Unknown = 0;
+  Man = 1;
+  Women = 2;
+}
+
+enum SourceType{
+  // 注册的
+  Register = 0;
+  // 导入的
+  Import = 1;
+}
+message UserLoginList{
+  repeated UserLoginEntity UserLoginList = 1;
+}
+
+message UserLoginEntity{
+  // 用户id
+  int64 UserId = 1;
+  // 用户姓名
+  string UserName = 2;
+  // 用户账号
+  int64 FzId = 3;
+  // 用户类型 1  普通用户 12 教师 26 学生 27 家长
+  UserType UserType = 4;
+  // 手机号
+  string Phone = 5;
+  // 机构id
+  int32 OrgId = 6;
+  // 学校id
+  int64 SchoolId = 7;
+  // 性别
+  Sex Sex = 8;
+  // 身份证号
+  string IdCard = 9;
+  // 学籍号
+  string StudentCode = 10;
+  // 省编码
+  string ProvinceCode = 11;
+  // 市编码
+  string CityCode = 12;
+  // 区编码
+  string DistrictCode = 13;
+}
+
+message UserEntity{
+  // 用户id
+  int64 UserId = 1;
+  // 用户姓名
+  string UserName = 2;
+  // 用户账号
+  int64 FzId = 3;
+  //账号
+  string Account = 4;
+  // 用户类型 1  普通用户 12 教师 26 学生 27 家长
+  UserType UserType = 5;
+  // 手机号
+  string Phone = 6;
+  // 用户状态 1 启用 2 禁用
+  UserStatus UserStatus = 7;
+  // 机构id
+  int32 OrgId = 8;
+  // 学校id
+  int64 SchoolId = 9;
+  // 性别
+  Sex Sex = 10;
+  // 注册来源  注册 、导入
+  SourceType SourceType = 11;
+  // 身份证号
+  string IdCard = 12;
+  // 注册应用id
+  int32 RegisterAppId = 13;
+  // 学籍号
+  string StudentCode = 14;
+  // 省编码
+  string ProvinceCode = 15;
+  // 市编码
+  string CityCode = 16;
+  // 区编码
+  string DistrictCode = 17;
+  //使用过产品集合
+  repeated  int32 AppIds = 18;
+  // 注册时间
+  google.protobuf.Timestamp RegisterTime = 19;
+  // 创建时间
+  google.protobuf.Timestamp CreateTime = 20;
+  // 修改时间
+  google.protobuf.Timestamp UpdateTime = 21;
+  //最近登录时间
+  google.protobuf.Timestamp LastLoginTime = 22;
+}
+
+message ExistUser{
+  // 用户id
+  int64 UserId = 1;
+  // 用户姓名
+  string UserName = 2;
+  // 用户账号
+  int64 FzId = 3;
+  //账号
+  //  string Account = 4;
+  // 用户类型 1  普通用户 12 教师 26 学生 27 家长
+  UserType UserType = 5;
+  // 手机号
+  string Phone = 6;
+  // 用户状态 1 启用 2 禁用
+  //  UserStatus UserStatus = 7;
+  // 机构id
+  int32 OrgId = 8;
+  // 学校id
+  int64 SchoolId = 9;
+  // 性别
+  Sex Sex = 10;
+  // 注册来源  注册 、导入
+  //  SourceType SourceType = 11;
+  // 身份证号
+  string IdCard = 12;
+  // 学籍号
+  string StudentCode = 14;
+}
+
+message UpdateResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  repeated ExistUser Data = 3;
+}
+
+//区域相关信息
+message AreaInfo{
+  string ProvinceCode = 1;
+  string ProvinceName = 2;
+  string CityCode = 3;
+  string CityName = 4;
+  string DistrictCode = 5;
+  string DistrictName = 6;
+}
+
+enum UserType{
+  // 无意义，占位符，go 语言枚举必须从 0 开始，这个数值对于业务没有任何意义，也不会出现
+  None = 0;
+  // 普通用户
+  Normal = 1;
+  // 教师
+  Teacher = 12;
+  // 学生
+  Student = 26;
+  // 家长
+  Parent = 27;
+}

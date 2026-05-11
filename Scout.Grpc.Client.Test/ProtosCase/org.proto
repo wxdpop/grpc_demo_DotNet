@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package basicplatform.org.service;
+import "google/protobuf/timestamp.proto";
+
+option go_package = "BasicDataService/api/org;org";
+option java_multiple_files = true;
+option java_package = "org.fz.service";
+option java_outer_classname = "Org";
+
+// The greeting service definition.
+service Org {
+  // 新增机构
+  rpc CreateOrg (CreateOrgRequest) returns (BoolResponse){}
+  // 修改机构
+  rpc UpdateOrg (OrgEntity) returns (BoolResponse){}
+  // 根据区域信息/根据机构id/机构名称查询机构列表
+  rpc GetOrgList (OrgGetRequest) returns (OrgPageResponse){}
+  rpc GetOrgListSelector (OrgGetSelectorRequest) returns (OrgSelectorListResponse);
+  //删除机构
+  rpc DelOrgById (OrgId) returns (BoolResponse){}
+  // 查询机构
+  rpc GetOrg (OrgId) returns (OrgEntity){}
+  // 设置机构禁用启用状态
+  rpc SetDisabledOrg (SetOrgDisabledRequest) returns (BoolResponse);
+
+}
+
+message OrgId{
+  //机构Id
+  int32 OrgId = 1;
+}
+
+message PageParm{
+  int32 PageIndex = 1;
+  int32 PageSize = 2;
+}
+
+message OrgGetRequest{
+  //省级编码
+  string ProvinceCode = 1;
+  //市级编码
+  string CityCode = 2;
+  //区域编码
+  string DistrictCode = 3;
+  //机构类型
+  int32 OrgType = 4;
+  //机构Id
+  int32 OrgId = 5;
+  //机构名
+  string OrgName = 6;
+  //分页相关参数
+  PageParm PageParm = 7;
+  //机构状态，禁用/启用
+  optional bool Disabled = 8;
+}
+
+message OrgGetSelectorRequest {
+  //省级编码
+  string ProvinceCode = 1;
+  //市级编码
+  string CityCode = 2;
+  //区域编码
+  string DistrictCode = 3;
+  //机构类型
+  int32 OrgType = 4;
+}
+message OrgSelectorListResponse {
+  repeated OrgSelectorResponse OrgList = 1;
+}
+message OrgSelectorResponse {
+  int32 Id = 1;
+  string Name = 2;
+}
+
+message BoolResponse {
+  bool Success = 1;
+  string Message = 2;
+}
+
+message OrgPageResponse{
+  bool Success = 1;
+  string Message = 2;
+  int32 TotalCount = 3;
+  repeated OrgEntity Data = 4;
+}
+
+message CreateOrgRequest{
+  //机构名
+  string OrgName = 1;
+  //机构类型 1省级 2市级 3区级
+  int32  OrgType = 2;
+  //联系方式
+  string Phone = 3;
+  //联系地址
+  string OrgAddress = 4;
+  //备注
+  string Remark = 5;
+  //父级机构Id
+  optional int32 ParentOrgId = 6;
+  //省级编码
+  string ProvinceCode = 7;
+  //省级名
+  string ProvinceName = 8;
+  //市区编码
+  string CityCode = 9;
+  //城市名
+  string CityName = 10;
+  //区域编码
+  string DistrictCode = 11;
+  //区域名
+  string DistrictName = 12;
+  //官网地址
+  string OfficeWebSite = 13;
+}
+
+message OrgEntity{
+  //机构Id
+  int32 OrgId = 1;
+  //机构名
+  string OrgName = 2;
+  //机构类型 1省级 2市级 3区级
+  int32  OrgType = 3;
+  //联系方式
+  string Phone = 4;
+  //联系地址
+  string OrgAddress = 5;
+  //备注
+  string Remark = 6;
+  //父级机构Id
+  optional int32 ParentOrgId = 7;
+  //省级编码
+  string ProvinceCode = 8;
+  //省级名
+  string ProvinceName = 9;
+  //市区编码
+  string CityCode = 10;
+  //城市名
+  string CityName = 11;
+  //区域编码
+  string DistrictCode = 12;
+  //区域名
+  string DistrictName = 13;
+  //创建时间
+  google.protobuf.Timestamp CreateAt = 14;
+  //官网地址
+  string OfficeWebSite = 15;
+  //禁用/启用
+  bool Disabled = 16;
+  //机构类型描述名称
+  string OrgTypeName = 17;
+  // 上级机构名称
+  string ParentOrgName = 18;
+  repeated OrgEntity Childs = 19;
+}
+
+//区域相关信息
+message AreaInfo{
+  string ProvinceCode = 1;
+  string ProvinceName = 2;
+  string CityCode = 3;
+  string CityName = 4;
+  string DistrictCode = 5;
+  string DistrictName = 6;
+}
+
+message OrgList{
+  repeated OrgEntity OrgList = 1;
+}
+
+message SetOrgDisabledRequest {
+  int32 OrgId = 1;
+  bool Disabled = 2;
+}

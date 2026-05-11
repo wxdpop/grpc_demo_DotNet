@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package basicplatform.class.service;
+
+import "google/protobuf/timestamp.proto";
+option go_package = "BasicDataService/api/class;class";
+option java_multiple_files = true;
+option java_package = "class.fz.service";
+option java_outer_classname = "Class";
+
+// The greeting service definition.
+service Class {
+  // 新增班级
+  rpc CreateClass (CreateClassRequest) returns (BoolResponse){}
+  //批量添加班级
+  rpc BatchCreateClass (BatchCreateClassRequest) returns (BoolResponse){}
+  // 修改班级
+  rpc UpdateClass (UpdateClassRequest) returns (BoolResponse){}
+  // 根据区域信息/根据机构id/学校id查询班级列表
+  rpc GetClassList (ClassGetRequest) returns (ClassPageResponse){}
+  //删除班级
+  rpc DelClassById (ClassId) returns (BoolResponse){}
+  //根据学校id删除班级
+  rpc DelClassBySchoolId (SchoolId) returns (BoolResponse){}
+  //根据学校id获取班级信息
+  rpc GetClassById (ClassId) returns (ClassEntity){}
+  //认证班级
+  rpc AuthenticationClass(AuthClassRequest) returns (BoolResponse){}
+  //    教师绑定班级
+  rpc TeacherBindClass(ClassTBindRequest) returns (BoolResponse){}
+  //    教师解绑班级(支持批量)
+  rpc TeacherUnBindClass(ClassTUnBindRequest) returns (BoolResponse){}
+  //    学生绑定班级(支持批量)
+  rpc StudentBindClass (ClassSBindRequest) returns (BoolResponse){}
+  //    学生解绑班级(支持批量)
+  rpc StudentUnBindClass (ClassStuUnBindRequest) returns (BoolResponse){}
+  // 班级批量设置毕业
+  rpc FinishClass (ClassIdBatchRequest) returns (BoolResponse){}
+  // 合并班级
+  rpc MergeClass (MergeClassRequest) returns (BoolResponse){}
+  // 升半级
+  rpc UpgradeClass (NullRequest) returns (BoolResponse);
+}
+
+message NullRequest {}
+
+//认证班级
+message AuthClassRequest{
+  repeated string ClassIds = 1;
+  ClassType ClassType = 2;
+}
+
+message ClassId{
+  //班级id
+  string ClassId = 1;
+}
+
+message SchoolId{
+  //学校id
+  int64 SchoolId = 1;
+}
+//分頁查詢
+message ClassGetRequest{
+  /// 年级ID
+  optional int32 GradeId = 1;
+  //入学学年
+  optional int32 SchoolYear = 2;
+  //学校Id
+  optional int64 SchoolId = 3;
+  //分页相关参数
+  PageParm PageParm = 4;
+}
+
+
+//班级实体
+message ClassEntity{
+
+  string classId = 1;
+  //班级名称
+  string className = 2;
+  //学校Id
+  int64 schoolId = 3;
+  //年级Id
+  int32 gradeId = 4;
+  //学年
+  int32 schoolYear = 5;
+  //备注
+  string remark = 6;
+  //班号
+  int32 classNumber = 7;
+  //班级别名
+  string classAlias = 8;
+  //教师数量
+  int32 teacherNum = 9;
+  //学生数量
+  int32 studentNum = 10;
+  //班主任姓名
+  string classTeacherName = 11;
+  //创建时间
+  google.protobuf.Timestamp createTime = 12;
+  //是否毕业班级
+  bool isFinishClass = 13;
+  //认证状态
+  ClassType auditStatus = 14; 
+  //班级状态
+  bool isLocked = 15;
+}
+
+//班级实体
+message UpdateClassRequest{
+  string id = 8;
+
+  string className = 1;
+
+  int64 schoolId = 2;
+
+  int32 gradeId = 3;
+
+  int32 schoolYear = 4;
+
+  string remark = 5;
+
+  int32 classNumber = 6;
+
+  string classAlias = 7;
+}
+
+
+
+message BatchCreateClassRequest{
+  repeated  CreateClassRequest ClassList = 1;
+}
+message BatchCreateClassResponse {
+  repeated BatchCreateSuccessResponse successClasses = 3;
+  repeated BatchCreateFailedResponse failedClasses = 4;
+}
+message BatchCreateSuccessResponse {
+  int32 index = 3;
+  string className = 1;
+  string message = 2;
+}
+message BatchCreateFailedResponse {
+  string className = 1;
+  string message = 2;
+  int32 index = 3;
+}
+
+message CreateClassRequest{
+  //班级名称
+  string ClassName = 1;
+
+  //学校id
+  int64 SchoolId = 2;
+
+  //年级id
+  int32 GradeId = 3;
+
+  //入学学年
+  int32 SchoolYear = 4;
+
+  //备注
+  string Remark = 5;
+
+  //班号
+  int32 ClassNumber = 6;
+
+  // 班级别名
+  string ClassAlias = 7;
+
+  //班级认证状态
+  ClassType ClassType = 8;
+}
+
+enum ClassType{
+  //未认证
+  Unverified = 0;
+  //自认证
+  Self = 1;
+  //已认证
+  Pass = 2;
+}
+
+message UpdateClassGroupRequest{
+  //集团校名称
+  string GroupName = 1;
+  //备注
+  string Remark = 2;
+}
+
+message MergeClassRequest {
+  string originalClassId = 1;
+  string targetClassId = 2;
+}
+
+message ClassIdBatchRequest {
+  repeated ClassId classIds = 1;
+}
+
+//学生绑定班级
+message ClassSBindRequest{
+  message ClassStuBind{
+    string ClassIds = 1;
+    int64 StudentId = 2;
+    google.protobuf.Timestamp joinTime = 3;
+  }
+  repeated ClassStuBind StudentBindClass = 1;
+}
+
+//学生解绑班级
+message ClassStuUnBindRequest{
+  message ClassStuUnBind{
+    string ClassIds = 1;
+    int64 StudentId = 2;
+  }
+  repeated ClassStuUnBind StudentUnBindClass = 1;
+}
+
+//教师绑定班级
+message ClassTBindRequest{
+  message ClassTBind{
+    string ClassId = 1;
+    int64 TeacherId = 2;
+    // 老师加入班级的时间
+    google.protobuf.Timestamp joinTime = 3;
+  }
+  repeated ClassTBind TeacherBindClass = 1;
+}
+
+//教师解绑班级
+message ClassTUnBindRequest{
+  message ClassTUnBind{
+    string ClassId = 1;
+    int64 TeacherId = 2;
+  }
+  repeated ClassTUnBind TeacherUnBindClass = 1;
+}
+
+message BoolResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+}
+
+message PageParm{
+  int32 PageIndex = 1;
+  int32 PageSize = 2;
+}
+
+//班级分页返回
+message ClassPageResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  int32 TotalCount = 3;
+  repeated ClassEntity Data = 4;
+}

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CaseManagement.DTO\Scout.CaseManagement.Model.csproj" />
+    <ProjectReference Include="..\Scout.Common\Scout.Common.csproj" />
+    <ProjectReference Include="..\Scout.PatternRecognition.Model\Scout.PatternRecognition.Model.csproj" />
+    <ProjectReference Include="..\Scout.PatternrRecognition.Grpc.Client\Scout.PatternRecognition.Grpc.Client.csproj" />
+  </ItemGroup>
+
+</Project>

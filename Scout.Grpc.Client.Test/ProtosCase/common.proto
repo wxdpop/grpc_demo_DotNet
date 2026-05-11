@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package basicplatform.common.service;
+
+option go_package = "BasicDataService/api/common;common";
+option java_multiple_files = true;
+option java_package = "common.fz.service";
+option java_outer_classname = "Common";
+
+// The greeting service definition.
+service Common {
+  // 获取所有的区域信息
+  rpc GetAllAreas (NullRequest) returns (AreaList);
+  // 根据区域id 获取详细区域信息
+  rpc GetAreaById (AreaId) returns (Area)  {}
+  // 根据区域code查询区域信息 GetAreaByCode
+  rpc GetAreaByCode (DistrictCode) returns (Area)  {}
+  // 获取所有省级别信息  GetProvinceList
+  rpc GetProvinceList (NullRequest) returns (NameCodeListResponse)  {}
+  // 根据省编码，查询市信息 GetCityListByProvinceCode
+  rpc GetCityListByProvinceCode(ProvinceCode) returns (NameCodeListResponse) {}
+  // 根据市编码，查询区县信息 GetDistrictByCityCode
+  rpc GetDistrictByCityCode(CityCode) returns (NameCodeListResponse) {}
+  // 获取所有科目列表 GetAllCourseList
+  rpc GetAllCourseList(NullRequest) returns (CourseList) {}
+  //根据科目id查询科目信息 GetCourseById
+  rpc GetCourseById(CourseId) returns (Course) {}
+  // 查询年级列表 GetAllGradeList
+  rpc GetAllGradeList(NullRequest) returns (GradeList) {}
+  // 根据学段ID查询年级列表 GetGradeListByStageId
+  rpc GetGradeListByStageId(StageId) returns (GradeList) {}
+  // 查询学段列表 GetAllStageList
+  rpc GetAllStageList(NullRequest) returns (StageList) {}
+  // 查询所有的产品信息
+  rpc GetAllProductTrees (NullRequest) returns (ProductTreeListResponse){}
+  rpc GetAllProducts (NullRequest) returns (ProductListResponse){}
+}
+
+message StageList{
+  message Stage{
+    int32 StageId = 1;
+    string StageName = 2;
+  }
+  repeated Stage StageList = 1;
+}
+
+message AreaList{
+  repeated  Area Areas = 1;
+}
+
+message NullRequest {}
+
+message Area{
+  //区域Id
+  int32 AreaId = 1;
+  //省编码
+  string ProvinceCode = 2;
+  //省名
+  string ProvinceName = 3;
+  //市编码
+  string CityCode = 4;
+  //市名
+  string CityName = 5;
+  //区域编码
+  string DistrictCode = 6;
+  //区域名
+  string DistrictName = 7;
+}
+
+message NameCodeResponse {
+  string Name = 1;
+  string Code = 2;
+}
+
+message NameCodeListResponse {
+  repeated NameCodeResponse Areas = 1;
+}
+
+message AreaId{
+  //区域Id
+  int32 AreaId = 1;
+}
+
+message StageId{
+  //学段ID
+  int32 StageId = 1;
+}
+
+message CourseId{
+  //课程Id
+  int64 CourseId = 1;
+}
+
+message DistrictCode{
+  //区域编码
+  string DistrictCode = 1;
+}
+
+message ProvinceCode{
+  //省编码
+  string ProvinceCode = 1;
+}
+
+message CityCode{
+  //市编码
+  string CityCode = 1;
+}
+
+message CourseList{
+  repeated  Course CourseList = 1;
+}
+
+message Course{
+  //课程id
+  int64 CourseId = 1;
+
+  //课程名称
+  string CourseName = 2;
+
+  //学段Id
+  int32 Stages = 3;
+}
+
+message Grade{
+  //年级Id
+  int32 GradeId = 1;
+  //年级名称
+  string GradeName = 2;
+  //年级id  level
+  int32 GradeLevel = 3;
+  //排序字段
+  int32 Seq = 4;
+  //学段ID
+  int32 StageId = 5;
+}
+
+message GradeList{
+  repeated Grade GradeList = 1;
+}
+
+message ProductTreeListResponse {
+  repeated ProductTreeResponse Products = 1;
+}
+message ProductTreeResponse {
+  int32 ProductId = 1;
+  string ProductName = 2;
+  int32 ProductType = 3;
+  repeated ProductTreeResponse ChildList = 4;
+}
+
+message ProductListResponse {
+  repeated ProductResponse Products = 1;
+}
+message ProductResponse {
+  int32 ProductId = 1;
+  string ProductName = 2;
+  int32 ProductType = 3;
+  int32 ParentId = 4;
+}

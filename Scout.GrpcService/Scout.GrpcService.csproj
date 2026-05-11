@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Protobuf Include="Protos\CaseManagement.proto" GrpcServices="Server" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Grpc.AspNetCore" Version="2.47.0" />
+    <PackageReference Include="AutoMapper" Version="11.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="11.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+   
+		<ProjectReference Include="..\BaseDB.Services\Scout.CaseManagement.BaseDB.csproj" />
+		<ProjectReference Include="..\PatternrRecognition\Scout.PatternRecognitionApi.csproj" />
+		<ProjectReference Include="..\Scout.CaseManagementApi\Scout.CaseManagementApi.csproj" />
+		<ProjectReference Include="..\Scout.CaseManagementService\Scout.CaseManagementService.csproj" />
+		<ProjectReference Include="..\Scout.PatternrRecognitionService\Scout.PatternRecognitionService.csproj" />
+	</ItemGroup>
+
+</Project>

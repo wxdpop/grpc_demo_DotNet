@@ -1,0 +1,18 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "AAStore.ProductCatalog.Api.V1"; 
+package AAStore;
+
+service ProductApi{
+
+rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+}
+
+//请求消息体
+message GetProductRequest{
+int32 Id=1;
+}
+//返回消息体 
+message GetProductResponse{
+string productName=1;
+}

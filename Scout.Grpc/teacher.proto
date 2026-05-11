@@ -1,0 +1,219 @@
+syntax = "proto3";
+package teacher.fz.service;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "helloworld/api/teacher;teacher";
+option java_multiple_files = true;
+option java_package = "teacher.fz.service";
+option java_outer_classname = "Teacher";
+
+service Teacher {
+  // 新增教师
+  rpc CreateTeacher (CreateTeacherRequest) returns (BoolResponse){}
+  // 批量新增教师，可以与 CreateTeacher 合并为一个接口
+  rpc CreateBatchTeacher (CreateListTeacherRequest) returns (CreateListTeacherResponse){}
+  // 编辑教师
+  rpc UpdateTeacher (UpdateTeacherRequest) returns (BoolResponse){}
+  // 根据id查询教师信息
+  rpc GetTeacher (GetTeacherRequest) returns (TeacherResponse){}
+  // 根据手机号、班级id 查询教师信息
+  rpc GetListTeacher (TeacherSearchRequest) returns (TeacherListResponse){}
+  // 删除教师/批量
+  rpc DeleteTeacher (BatchIdRequest) returns (BoolResponse){}
+  // 根据班级id查询教师信息
+  rpc GetClassTeacher (GetClassTeacherRequest) returns (TeacherResponse){}
+  // 设置班主任
+  rpc SetClassTeacher (IdRequest) returns (BoolResponse){}
+  // 更换教师班级
+  rpc SwitchClass (ChangeTeacherClassRequest) returns (BoolResponse){}
+  //todo 新增 根据手机号码查询教师信息
+  rpc GetTeacherByPhone (PhoneRequest) returns (TeacherResponse){}
+}
+
+//创建班级
+message CreateTeacherRequest {
+  // 名称
+  string name = 1;
+  // 手机号码
+  string phone = 2;
+  // 学校
+  int32 schoolId = 3;
+  // 性别
+  Sex sex = 4;
+  enum Sex {
+    Man = 0;
+    Women = 1;
+  }
+  // 身份证号
+  string idCard = 5;
+  //是否是班主任
+  bool isClassAdviser = 6;
+  //班级id
+  string classId = 7;
+
+}
+
+message CreateListTeacherRequest {
+  // 教师集合
+  repeated CreateTeacherRequest Teachers = 1;
+}
+
+message UpdateTeacherRequest {
+  int64 id = 1;
+  // 名称
+  string name = 8;
+  // 手机号码
+  string phone = 2;
+  // 学校
+  int32 schoolId = 3;
+  // 性别
+  int32 sex = 4;
+  // 身份证号
+  string idCard = 5;
+  // 科目
+  repeated SubjectRequest Subjects = 6;
+  // 班级
+  repeated ClassRequest Classes = 7;
+}
+
+message SubjectRequest {
+  int64 id = 1;
+}
+
+message ClassRequest {
+  string id = 1;
+}
+
+message IdRequest {
+  int64 id = 1;
+}
+
+message GetClassTeacherRequest {
+  // 班级id
+  string classId = 1;
+}
+
+message SwitchClass {
+  // 教师
+  int64 teacherId = 1;
+  // 班级
+  string classId = 2;
+}
+
+message ChangeTeacherClassRequest {
+  // 教师
+  int64 teacherId = 1;
+  // 班级
+  string classId = 2;
+}
+
+message CreateListTeacherResponse {
+  repeated SuccessTeacher success = 1;
+  repeated FailedTeacher faileds = 2;
+}
+
+message SuccessTeacher {
+  int32 index = 1;
+  string teacherName = 2;
+  string message = 3;
+}
+
+message FailedTeacher {
+  int32 index = 1;
+  string teacherName = 2;
+  string message = 3;
+}
+
+
+message BoolResponse {
+  string message = 1;
+  bool success = 2;
+}
+
+message BatchIdRequest {
+  repeated IdRequest ids = 1;
+}
+
+message PhoneRequest {
+  string phone = 1;
+}
+
+message GetTeacherRequest {
+  // 学校
+  int32 schoolId = 1;
+  // 教师
+  int64 teacherId = 2;
+  // 班级
+  string className = 3;
+}
+
+message TeacherSearchRequest {
+  // 页索引
+  int32 pageIndex = 1;
+  // 每页容量
+  int32 pageSize = 2;
+  // 学校
+  int32 schoolId = 3;
+  // 名称
+  string name = 4;
+  // 手机号码
+  string phone = 5;
+}
+
+message TeacherResponse {
+  int64 id = 1;
+  // 名称
+  string name = 2;
+  // 手机
+  string phone = 3;
+  // 状态
+  bool status = 4;
+  // 性别
+  int32 sex = 5;
+  // 身份证
+  string idCard = 6;
+  // 创建时间
+  google.protobuf.Timestamp createTime = 7;
+  // 工号
+  string jobNumber = 8;
+  //是否是班主任
+  bool isClassAdviser = 9;
+  // 任教班级列表
+  repeated ClassEntity Classes = 10;
+}
+
+//班级实体
+message ClassEntity{
+
+  string classId = 1;
+  //班级名称
+  string className = 2;
+  //学校Id
+  int32 schoolId = 3;
+  //年级Id
+  int32 gradeId = 4;
+  //学年
+  int32 schoolYear = 5;
+  //备注
+  string remark = 6;
+  //班号
+  int32 classNumber = 7;
+  //班级别名
+  string classAlias = 8;
+  //教师数量
+  int32 teacherNum = 9;
+  //学生数量
+  int32 studentNum = 10;
+  //班主任姓名
+  string classTeacherName = 11;
+  //创建时间
+  google.protobuf.Timestamp createTime = 12;
+  //是否毕业班级
+  bool isFinishClass = 13;
+}
+
+message TeacherListResponse {
+  // 教师
+  repeated TeacherResponse Teachers = 1;
+}

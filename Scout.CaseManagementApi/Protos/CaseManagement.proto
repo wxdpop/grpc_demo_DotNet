@@ -1,0 +1,40 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Scout.CaseManagementApi.Protos"; 
+package CaseManagementGrpc;
+
+service CaseManagementGrpcApi{
+
+rpc GetByPersonIDOrCaseId(GetCaseRequest) returns (GetCaseResponse);
+rpc UpdataRiskScoreByCaseId(UpdataRiskScoreRequest) returns (UpdataRiskScoreResponse);
+rpc PostCaseChange(GetCaseResponse)returns (PostCaseChangeResponse);
+}
+
+//请求消息体
+message GetCaseRequest{
+string CaseId=1;
+string PersonID=2;
+}
+//返回消息体 
+message GetCaseResponse{
+string CaseByJson=1;
+}
+
+//请求消息体
+message UpdataRiskScoreRequest{
+string CaseId=1;
+int32 Pattern_Risk_Score=2;
+int32 Pattern_Type=3;
+}
+//返回消息体 
+message UpdataRiskScoreResponse{
+ApiResult Result = 1;
+}
+
+message ApiResult{
+int32 Status=1;
+string Msg=2;
+}
+message PostCaseChangeResponse{
+bool Success = 1;
+}

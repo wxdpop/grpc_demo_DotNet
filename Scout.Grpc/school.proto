@@ -1,0 +1,322 @@
+syntax = "proto3";
+
+package basicplatform.school.service;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "BasicDataService/api/school;school";
+option java_multiple_files = true;
+option java_package = "school.fz.service";
+option java_outer_classname = "School";
+
+// The greeting service definition.
+service School {
+  // 新增学校
+  rpc CreateSchool (CreateSchoolRequest) returns (BoolResponse){}
+  // 修改学校
+  rpc UpdateSchool (UpdateSchoolRequest) returns (BoolResponse){}
+  // 根据区域信息/根据机构ID/学校ID查询学校列表
+  rpc GetSchoolList (SchoolGetRequest) returns (SchoolPageResponse){}
+  // 删除学校
+  rpc DelSchoolById (SchoolId) returns (BoolResponse){}
+  // 启用|禁用学校
+  rpc ModifySchoolStatus (ModifySchoolStatusRequest) returns (BoolResponse){}
+  // 根据学校id获取学校信息
+  rpc GetSchoolById (SchoolId) returns (SchoolResponse){}
+  // 根据学校ID获取学段信息
+  rpc GetStageBySchoolId (SchoolId) returns (GetStageBySchoolIdResponse){}
+  // 根据学校ID获取老师、家长、学生数量
+  rpc GetUserCountBySchoolId(SchoolId) returns (SchoolUserCountResponse){}
+  //新增集团校
+  rpc CreateSchoolGroup (CreateSchoolGroupRequest) returns (BoolResponse){}
+  //修改集团校
+  rpc UpdateSchoolGroup (UpdateSchoolGroupRequest) returns (BoolResponse){}
+  // 获取所有集团校
+  rpc GetSchoolGroupList (GetSchoolGroupListRequest) returns (SchoolGroupPageResponse){}
+  //查询集团校下面的学校列表
+  rpc GetUnderSchoolGroupSchoolList(SchoolGroupId) returns (SchoolPageResponse){}
+  // 学校性质：学校、培训机构
+  rpc GetSchoolNature(NullRequest) returns (GetSchoolNatureResponse){}
+  // 学校类型：六三制、五四制
+  rpc GetSchoolType(NullRequest) returns (GetSchoolTypeResponse){}
+}
+
+message NullRequest{}
+
+message SchoolGroupId{
+  int32 GroupID = 1;
+}
+
+message GroupSchoolResponse {
+  // 集团校ID
+  int32  ID = 1;
+  //集团校名称
+  string Name = 2;
+  //备注
+  string Remark = 3;
+}
+
+//学校分页返回
+message SchoolGroupPageResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  int32 TotalCount = 3;
+  repeated SchoolGroupEntity Data = 4;
+}
+
+message SchoolGroupEntity{
+  int32 ID = 1;
+  //集团校名称
+  string Name = 2;
+  //备注
+  string Remark = 3;
+  //创建时间
+  string CreatedAt = 4;
+}
+
+message BoolResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+}
+
+message SchoolId{
+  //学校Id
+  int64 SchoolID = 1;
+}
+//分頁查詢
+message SchoolGetRequest{
+  /// 根据区域信息查询学校列表
+  string ProvinceCode = 1;
+  /// 城市编码
+  string CityCode = 2;
+  /// 区域编码
+  string DistrictCode = 3;
+  /// 区域id
+  int32 AreaID = 4;
+  /// 学校名称
+  string Name = 5;
+  /// 学校id
+  int64 SchoolID = 6;
+  /// 机构id
+  int32 OrgID = 7;
+  /// 学段ID
+  repeated int32 StageIDs = 8;
+  // 集团校Id
+  int32 GroupID = 9;
+  //  学校状态
+  int32 Status  = 10;
+  // 分页相关参数
+  PageParmReq PageParm = 11;
+}
+
+message PageParmReq{
+  // 拉取的页数
+  int32 PageIndex = 1;
+  // 每页条数
+  int32 PageSize = 2;
+}
+
+message GetStageBySchoolIdResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  StageList Date = 3;
+}
+
+message StageList{
+  message Stage{
+    int32 StageId = 1;
+    string StageName = 2;
+  }
+  repeated Stage Stages = 1;
+}
+
+//学校实体
+message SchoolEntity{
+  //学校id
+  int64 ID = 1;
+  //学校名
+  string Name = 2;
+  //省编码
+  string ProvinceCode = 3;
+  //省名
+  string ProvinceName = 4;
+  //城市编码
+  string CityCode = 5;
+  //城市名
+  string CityName = 6;
+  //区域编码
+  string DistrictCode = 7;
+  //区域名
+  string DistrictName = 8;
+  //机构ID
+  int32 OrgID = 9;
+  string OrgName = 10;
+  // 学校类型：六三制、五四制
+  int32 Type = 11;
+  string TypeName = 12;
+  //联系方式
+  string Phone = 13;
+  //備註
+  string Remark = 14;
+  //學校地址
+  string Address = 15;
+  //集团校ID
+  int32 GroupID = 16;
+  string GroupName = 17;
+  // 学段ID和name
+  StageList StagesInfo = 18;
+  // 学校性质：学校、培训机构
+  int32 SchoolNatureID = 19;
+  string SchoolNatureName = 20;
+  int32 Status = 21;
+  google.protobuf.Timestamp CreatedAt = 22;
+}
+
+message SchoolResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  SchoolEntity Data = 3;
+}
+
+//学校分页返回
+message SchoolPageResponse{
+  bool Success = 1;
+  string ErrorMsg = 2;
+  int32 TotalCount = 3;
+  repeated SchoolEntity Data = 4;
+}
+
+message CreateSchoolGroupRequest{
+  //集团校名称
+  string GroupName = 1;
+  //备注
+  string Remark = 2;
+}
+
+message CreateSchoolRequest{
+  //学校名
+  string Name             = 1;
+  //省编码
+  string ProvinceCode     = 2;
+  //省名
+  string ProvinceName     = 3;
+  //城市编码
+  string CityCode         = 4;
+  //城市名
+  string CityName         = 5;
+  //区域编码
+  string DistrictCode     = 6;
+  //区域名
+  string DistrictName     = 7;
+  //机构ID
+  int32 OrgID             = 8;
+  //学校性质：培训结构、学校等
+  int32 SchoolNatureID    = 9;
+  //联系方式
+  string Phone            = 10;
+  //備註
+  string Remark           = 11;
+  //學校地址
+  string Address          = 12;
+  //集团校ID
+  int32 GroupID           = 13;
+  //学段集合
+  repeated int32 StageIDs = 14;
+  // 区域ID
+  int32 AreaID            = 15;
+  // 学校类型：六三制、五四制 (对应数据库 PrimaryYear)
+  int32 Type              = 16;
+}
+
+message UpdateSchoolGroupRequest{
+  // ID
+  int32  ID = 1;
+  //集团校名称
+  string GroupName = 2;
+  //备注
+  string Remark = 3;
+}
+
+message UpdateSchoolRequest{
+  int64  ID               = 1;
+  //学校名
+  string Name             = 2;
+  //省编码
+  string ProvinceCode     = 3;
+  //省名
+  string ProvinceName     = 4;
+  //城市编码
+  string CityCode         = 5;
+  //城市名
+  string CityName         = 6;
+  //区域编码
+  string DistrictCode     = 7;
+  //区域名
+  string DistrictName     = 8;
+  //机构ID
+  int32 OrgID             = 9;
+  //学校性质：培训结构、学校等
+  int32 SchoolNatureID    = 10;
+  //联系方式
+  string Phone            = 11;
+  //備註
+  string Remark           = 12;
+  //學校地址
+  string Address          = 13;
+  //集团校ID
+  int32 GroupID           = 14;
+  //学段集合
+  repeated int32 StageIDs = 15;
+  // 区域ID
+  int32 AreaID            = 16;
+  // 学校类型：六三制、五四制 (对应数据库 PrimaryYear)
+  int32 Type              = 17;
+}
+
+message GetSchoolGroupListRequest {
+   string Name = 1;
+   PageParmReq PageParm = 2;
+}
+
+message SchoolUserCountResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  SchoolUserCountData Data = 3;
+}
+
+message SchoolUserCountData {
+  // 教师数量
+  int32 TeachersCount = 1;
+  // 家长数量
+  int32 ParentsCount = 2;
+  // 学生数量
+  int32 StudentsCount = 3;
+}
+
+message SchoolNature {
+  int32 id = 1;
+  string name = 2;
+}
+
+message GetSchoolNatureResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  repeated SchoolNature data = 3;
+}
+
+message SchoolType {
+  int32 id = 1;
+  string name = 2;
+}
+
+message GetSchoolTypeResponse {
+  bool Success = 1;
+  string ErrorMsg = 2;
+  repeated SchoolType data = 3;
+}
+
+message ModifySchoolStatusRequest {
+  int64 schoolId = 1;
+  // 状态：1 启用, 2 禁用
+  int32 status   = 2;
+}

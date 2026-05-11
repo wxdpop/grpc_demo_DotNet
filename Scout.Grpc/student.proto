@@ -1,0 +1,145 @@
+syntax = "proto3";
+package student.fz.service;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "helloworld/api/student;student";
+option java_multiple_files = true;
+option java_package = "student.fz.service";
+option java_outer_classname = "Student";
+
+service Student {
+    // 新增学生
+    rpc CreateStudent (CreateStudentRequest) returns (BoolResponse){}
+    // 批量新增学生
+    rpc CreateBatchStudents (CreateStudentListRequest) returns (BoolResponse){}
+    // 删除学生
+    rpc DeleteStudent (IdRequest) returns (BoolResponse){}
+    // 根据学校或班级批量删除学生
+    rpc DeleteBatchStudents (DeleteStudentBatchRequest) returns (BoolResponse);
+    // 修改学生
+    rpc UpdateStudent (UpdateStudentRequest) returns (BoolResponse){}
+    // 根据学校id、学生名称、学籍号查询学生信息
+    rpc GetListStudent (SearchStudentRequest) returns (StudentListResponse){}
+    // 学生批量换班请求
+    rpc SwitchClass (ChangeClassListRequest) returns (BoolResponse){}
+    // 根据id获取学生信息
+    rpc GetStudentById (IdRequest) returns (StudentResponse){}
+    //todo 根据学号查询当前学生信息
+    rpc GetStudentByCode (IdRequest) returns (StudentResponse){}
+}
+
+message BoolResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message IdRequest {
+    int64 id = 1;
+}
+
+//todo 根据学号查询学生信息
+message CodeRequest {
+    string studentCode = 1;
+    int32 schoolId =2;
+}
+
+message CreateStudentRequest {
+    // 学校
+    int32 schoolId = 1;
+    // 名称
+    string name = 2;
+    // 手机
+    string phone = 3;
+    // 密码
+    string password = 4;
+    // 性别
+    Sexs sex = 5;
+    enum Sexs {
+        Man = 0;
+        Women = 1;
+    }
+    // 身份证
+    string idCard = 6;
+    // 学籍号
+    string studentCode = 7;
+    // 班级
+    string classId = 8;
+}
+
+message CreateStudentListRequest {
+    repeated CreateStudentRequest Students = 1;
+}
+
+message DeleteStudentBatchRequest {
+    // 学校
+    int32 schoolId = 1;
+    // 班级
+    string classId = 2;
+}
+
+message UpdateStudentRequest {
+    int64 id = 9;
+    // 学校
+    int32 schoolId = 1;
+    // 名称
+    string name = 2;
+    // 手机
+    string phone = 3;
+    // 密码
+    string password = 4;
+    // 性别
+    Sexs sex = 5;
+    enum Sexs {
+        Man = 0;
+        Women = 1;
+    }
+    // 身份证
+    string idCard = 6;
+    // 学籍号
+    string studentCode = 7;
+    // 班级
+    string classId = 8;
+}
+
+message SearchStudentRequest {
+    // 学校
+    int32 schoolId = 1;
+    // 名称
+    string studentName = 2;
+    // 学籍号
+    string studentCode = 3;
+    //班级Id
+    string ClassId =4;
+    //学生姓名左侧匹配原则
+    string KeyName =5;
+    //用户状态
+    int32 Status = 6;
+}
+
+message ChangeClassRequest {
+    // 学生
+    int64 studentId = 1;
+    // 班级
+    string classId = 2;
+}
+
+message ChangeClassListRequest {
+    repeated ChangeClassRequest ChangeClasses = 1;
+}
+
+message StudentResponse {
+    int64 id = 1;
+    string name = 2;
+    string phone = 3;
+    bool status = 4;
+    int32 schoolId = 5;
+    int32 sex = 6;
+    string idCard = 7;
+    string studentCode = 8;
+    google.protobuf.Timestamp createTime = 9;
+}
+
+message StudentListResponse {
+    repeated StudentResponse Students = 1;
+}

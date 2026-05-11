@@ -1,0 +1,43 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Scout.PatternrRecognition.Service";
+
+package casemanagement;
+
+// The greeting service definition.
+service Casemanagement {
+  // Sends a greeting
+  rpc CaseManagementPattrenRecongnition (CaseManagementRequest) returns (PTReply);
+  rpc UpdateCaseManagementRiskScore (CaseManagementRequest) returns (PTReply);
+}
+
+// The request message containing the user's name.
+message CaseManagementRequest {
+     string PersonID  =1;
+     string CaseID  =2;
+     PersonDetails PersonDetails  =3;
+}
+message PersonDetails {
+    string timestamp  =1;
+  //  PersonBox PersonBox  =2;
+    Events Events  =2;
+}
+
+//message PersonBox {
+//    int32 x1 =1;
+//    int32 y1 =2;
+//    int32 x2 =3;
+//    int32 y2 =4;
+//}
+message Events
+{
+        string Id  =1;
+        string EventType  =2;
+        string CameraId =3;
+        string CameraLocation  =4;
+}
+
+// The response message containing the greetings.
+message PTReply {
+  string message = 1;
+}
